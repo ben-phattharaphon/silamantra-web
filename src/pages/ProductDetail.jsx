@@ -1,0 +1,218 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import axios from "axios";
+import Navbar from "../components/Navbar";
+import { toast } from "react-toastify";
+import { useBagStore } from "../stores/useBagStore";
+import { Heart } from "lucide-react"; // อย่าลืม import อันนี้นะครับ
+
+const ProductDetail = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [stone, setStone] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [quantity, setQuantity] = useState(1);
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  const addToBag = useBagStore((state) => state.addToBag);
+
+  const handleIncrease = () => setQuantity((prev) => prev + 1);
+  const handleDecrease = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
+
+  const handleAddClick = () => {
+    addToBag(stone, quantity);
+    toast.success("เพิ่มลงถุงแล้ว ✨");
+  };
+
+  const toggleWishlist = async (e) => {
+    if (e) e.preventDefault(); // กันหน้าจอกระตุกหรือ Refresh
+
+    try {
+      // 1. ดึง Token ออกมา
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        toast.error("กรุณาเข้าสู่ระบบก่อนกดหัวใจนะคะ 💖");
+        return;
+      }
+
+      // 2. ตรวจสอบว่ามีข้อมูลสินค้า (stone) หรือไม่
+      if (!stone || !stone.id) {
+        toast.error("ไม่พบข้อมูลสินค้าชิ้นนี้");
+        return;
+      }
+
+      // 3. ยิง API ไปที่ Backend
+      const response = await axios.post(
+        "http://localhost:9001/api/wishlist",
+        { stoneId: stone.id }, // ส่ง id ของหินไป
+        {
+          headers: {
+            Authorization: `Bearer ${token}`, // ส่ง Token ไปยืนยันตัวตน
+          },
+        },
+      );
+
+      // 4. ถ้า Backend ตอบกลับมาสำเร็จ (เช็กค่า success หรือข้อมูลที่ส่งกลับ)
+      if (response.status === 200 || response.data.success) {
+        setIsFavorite(!isFavorite); // สลับสถานะหัวใจ (ระบายสี/ไม่ระบายสี)
+
+        if (!isFavorite) {
+          toast.success("เพิ่มลงในรายการที่ชอบแล้ว! ❤️");
+        } else {
+          toast.info("นำออกจากรายการที่ชอบแล้ว");
+        }
+      }
+    } catch (err) {
+      console.error("Wishlist Error:", err);
+      // ถ้า Backend ส่ง Message มา ให้โชว์ตามนั้น
+      const errorMsg =
+        err.response?.data?.message || "เกิดข้อผิดพลาดในการอัปเดต Wishlist";
+      toast.error(errorMsg);
+    }
+  };
+
+  useEffect(() => {
+    const fetchStoneDetail = async () => {
+      try {
+        const response = await axios.get(
+          `http://localhost:9001/api/stones/${id}`,
+        );
+        if (response.data.success) {
+          setStone(response.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching stone detail:", err);
+        toast.error("ไม่พบข้อมูลสินค้า");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStoneDetail();
+  }, [id]);
+
+  if (loading)
+    return (
+      <div className="flex justify-center items-center h-screen animate-pulse text-[#004d3d]">
+        Loading Divine Energy...
+      </div>
+    );
+  if (!stone)
+    return (
+      <div className="text-center py-20">
+        <p>Stone not found</p>
+      </div>
+    );
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+
+      {/* Back Button */}
+      <div className="max-w-7xl mx-auto px-6 pt-10">
+        <button
+          onClick={() => navigate("/mainshop")}
+          className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#004d3d]/60 hover:text-[#004d3d] transition-colors group"
+        >
+          <span className="text-lg transition-transform group-hover:-translate-x-1">
+            ←
+          </span>
+          Back to Shop
+        </button>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+        {/* Left: Image Area + Heart Button */}
+        <div className="relative bg-[#f9f8f3] rounded-3xl p-10 flex items-center justify-center lg:sticky lg:top-24">
+          <button
+            onClick={toggleWishlist}
+            className="absolute top-6 right-6 z-10 p-3 bg-white rounded-full hover:scale-110 transition-all shadow-md"
+          >
+            <Heart
+              size={24}
+              fill={isFavorite ? "#004d3d" : "none"}
+              stroke={isFavorite ? "#004d3d" : "#004d3d"}
+            />
+          </button>
+          <img
+            src={`${stone.image_url}`}
+            alt={stone.stone_name}
+            className="max-h-125 object-contain shadow-2xl rounded-lg hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+
+        {/* Right: Details Area */}
+        <div className="flex flex-col gap-6">
+          <h1 className="text-4xl font-serif text-[#004d3d] uppercase tracking-wider">
+            {stone.stone_name}
+          </h1>
+          <p className="text-2xl font-bold text-[#004d3d]">
+            ฿{Number(stone.price).toLocaleString()}
+          </p>
+
+          <div className="border-t border-gray-100 pt-6">
+            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#004d3d] mb-3">
+              Meaning & Power
+            </h3>
+            <p className="text-gray-600 leading-relaxed text-sm">
+              {stone.description}
+            </p>
+          </div>
+
+          {/* Quantity Selector */}
+          <div className="flex flex-col gap-4 mt-8">
+            <label className="text-[10px] uppercase font-bold tracking-widest text-[#004d3d]">
+              Quantity
+            </label>
+            <div className="flex items-center gap-6">
+              <div className="flex items-center border border-[#004d3d]/20 rounded-full px-4 py-2 bg-white shadow-sm">
+                <button
+                  onClick={handleDecrease}
+                  className="w-8 h-8 flex items-center justify-center text-[#004d3d] hover:bg-[#004d3d]/5 rounded-full text-xl"
+                >
+                  −
+                </button>
+                <span className="w-12 text-center font-bold text-[#004d3d] text-lg">
+                  {quantity}
+                </span>
+                <button
+                  onClick={handleIncrease}
+                  className="w-8 h-8 flex items-center justify-center text-[#004d3d] hover:bg-[#004d3d]/5 rounded-full text-xl"
+                >
+                  +
+                </button>
+              </div>
+              <div className="text-right flex-1">
+                <p className="text-[10px] uppercase text-gray-400 tracking-widest">
+                  Total Price
+                </p>
+                <p className="text-xl font-bold text-[#004d3d]">
+                  ฿{(Number(stone.price) * quantity).toLocaleString()}
+                </p>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center gap-2">
+              <div
+                className={`w-2 h-2 rounded-full ${stone.stock_quantity > 0 ? "bg-green-500" : "bg-red-500"}`}
+              ></div>
+              <p className="text-sm font-medium text-gray-500">
+                {stone.stock_quantity > 0
+                  ? `In Stock: ${stone.stock_quantity} items remaining`
+                  : "Out of Stock"}
+              </p>
+            </div>
+
+            <button
+              className="w-full py-4 mt-4 bg-[#004d3d] text-white rounded-full font-bold uppercase tracking-[0.2em] text-xs hover:bg-[#003d30] transition-all shadow-lg active:scale-95"
+              onClick={handleAddClick}
+            >
+              Add {quantity} to Bag
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetail;

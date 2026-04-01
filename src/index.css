@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ในไฟล์ index.css */
+body {
+  background-color: #f2edd5; /* ใช้สีเดียวกับธีมของคุณ */
+  margin: 0;
+  padding: 0;
+}
