@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import useUserStore from "../stores/userStore";
-import { useBagStore } from "../stores/useBagStore";
+import { useBagStore } from "../stores/userBagStore";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "axios";
@@ -33,24 +33,24 @@ const Payment = () => {
 
     setLoading(true);
     try {
-      // 1. เตรียมข้อมูลเพื่อส่งไป Backend
-      const formData = new FormData();
-      formData.append("image", file); // ชื่อ key 'image' ต้องตรงกับที่ Backend รับ (เช่นใน Multer)
+      //เตรียมข้อมูลเพื่อส่งไป backend
+      const formData = new FormData(); //ต้องส่งทั้งข้อความและไฟล์รูปเลยใช้ formData
+      formData.append("image", file); //
       formData.append("orderItems", JSON.stringify(bagItems)); // ส่งรายการสินค้าทั้งหมด
       formData.append("totalPrice", totalPrice);
       formData.append("address", user?.address || "Thailand");
-      console.log("file", formData.orderItems);
+      console.log("orderItems:", formData.get("orderItems"));
 
       if (user?.id) {
         formData.append("userId", user.id);
       } else {
-        // ถ้าไม่มี userId ให้แจ้งเตือนก่อน เพราะ Prisma จะบันทึกไม่ได้
+        // ถ้าไม่มี userId ให้แจ้งเตือนก่อน
         toast.error("User ID not found, please login again.");
         setLoading(false);
         return;
       }
 
-      // 2. ยิง API ไปที่ Backend
+      // ยิง API ไปที่ backend
       const response = await axios.post(
         "http://localhost:9001/api/order/upload",
 
@@ -84,7 +84,7 @@ const Payment = () => {
             Your bag is empty
           </p>
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/mainshop")}
             className="border-b border-black text-[10px] uppercase tracking-widest font-bold pb-1"
           >
             Go Shopping
@@ -171,7 +171,7 @@ const Payment = () => {
                     <p className="text-green-600 text-[10px] font-bold uppercase tracking-widest">
                       File Selected ✅
                     </p>
-                    <p className="text-xs text-gray-500 truncate max-w-[200px] mx-auto">
+                    <p className="text-xs text-gray-500 truncate max-w-50 mx-auto">
                       {file.name}
                     </p>
                   </div>

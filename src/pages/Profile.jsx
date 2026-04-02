@@ -2,13 +2,13 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import useUserStore from "../stores/userStore";
-import { useBagStore } from "../stores/useBagStore"; // ✅ 1. เพิ่มการ Import นี้
+import { useBagStore } from "../stores/userBagStore";
 import { toast } from "react-toastify";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, logout } = useUserStore();
-  const clearBag = useBagStore((state) => state.clearBag); // ✅ 2. ดึงฟังก์ชันล้างตะกร้ามาใช้
+  const clearBag = useBagStore((state) => state.clearBag);
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -31,17 +31,18 @@ const Profile = () => {
     }
   };
 
-  // ✅ 3. ปรับฟังก์ชัน Logout ให้ล้างตะกร้าด้วย
   const handleLogout = () => {
-    logout(); // ล้างข้อมูล User
-    clearBag(); // ล้างตะกร้าให้เป็น 0
-    toast.info("Logged out successfully");
-    navigate("/"); // หรือ "/login" ตามที่ต้องการ
+    // กำลัง Logout นะ
+    localStorage.setItem("logging_out", "true");
+
+    // สั่งล้างข้อมูลและย้ายหน้า
+    logout();
+    clearBag();
+    toast.info("Logged out successfully", { toastId: "logout-msg" });
+    navigate("/", { replace: true });
   };
 
   if (!user) return <div className="text-center py-20">Please Login</div>;
-
-  // (ลบส่วน const ProfilePage = () => { ... } ที่ซ้อนกันออกไปเลยครับ)
 
   return (
     <div className="min-h-screen bg-white">
@@ -67,7 +68,12 @@ const Profile = () => {
           <button className="pb-4 border-b-2 border-black">
             Account Details
           </button>
-          <button className="pb-4 text-gray-400">Order History</button>
+          <button
+            onClick={() => navigate("/orderHistory")}
+            className="pb-4 text-gray-400"
+          >
+            Order History
+          </button>
         </div>
 
         <div className="space-y-12 text-sm">

@@ -2,12 +2,12 @@ import React, { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Link } from "react-router";
-import useUserStore from "../stores/userStore"; // ✅ 1. Import Store มาใช้
+import useUserStore from "../stores/userStore";
 
 function Home() {
   const [showNavbar, setShowNavbar] = useState(false);
 
-  // ✅ 2. ดึงสถานะ user จาก Store
+  //ดึง user จาก Store
   const user = useUserStore((state) => state.user);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ function Home() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, []); //ถ้าเลื่อนลงมามาก 300px ให้ showNavbar
 
   return (
     <div className="scroll-smooth">
@@ -59,10 +59,10 @@ function Home() {
               </a>
             </div>
 
-            {/* ✅ 3. ใช้ Conditional Rendering เช็กสถานะ User */}
+            {/* เช็กสถานะ User */}
             <div className="flex justify-center gap-180 max-md:gap-12 pb-15 mb-12 font-['Abhaya_Libre',serif] font-semibold text-[28px] max-md:text-lg text-[#f2edd5] tracking-[2px] uppercase">
               {!user ? (
-                // --- ถ้ายังไม่ Login (!user เป็น true) ให้โชว์ปุ่มเดิม ---
+                // --- ยังไม่ Login ให้โชว์ปุ่มเดิม ---
                 <>
                   <Link
                     to="/Login"
@@ -78,7 +78,7 @@ function Home() {
                   </Link>
                 </>
               ) : (
-                // --- ถ้า Login แล้ว ให้โชว์ปุ่มไปหน้า Shop แทน (หรือจะปล่อยว่างก็ได้) ---
+                // --- ถ้า Login แล้ว ให้โชว์ปุ่ม Shop แทน ---
                 <Link
                   to="/mainshop"
                   className=" font-['Abhaya_Libre',serif] hover:scale-110 transition-transform underline-offset-8 rounded-2xl  hover:underline border border-[#f2edd5] px-6 py-1"

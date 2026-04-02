@@ -1,22 +1,29 @@
 import React, { useEffect } from "react";
 import Navbar from "../components/Navbar";
-import { useNavigate, useLocation } from "react-router-dom"; // ✅ เพิ่ม useLocation
+import { useNavigate, useLocation } from "react-router-dom";
 import useUserStore from "../stores/userStore";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "../validation/shema";
+import { loginSchema } from "../validation/schema";
 
 function Login() {
   const navigate = useNavigate();
-  const location = useLocation(); // ✅ ประกาศใช้เพื่อดักจับ state จาก Router
-  const login = useUserStore((state) => state.user); // เปลี่ยนเป็นดึงฟังก์ชัน login จาก store (เช็คชื่อฟังก์ชันใน store อีกทีนะครับ)
+  const location = useLocation();
   const loginAction = useUserStore((state) => state.login);
 
-  // ✅ ดักจับแจ้งเตือนเมื่อถูกดีดมาจากหน้า Wishlist และ Bag
   useEffect(() => {
-    const origin = location.state?.from;
+    const origin = location.state?.from; //เช็คว่าไม่มีการดีดเข้าจากหน้าอื่น
 
+    const isLoggingOut = localStorage.getItem("logging_out"); //เช็คว่าตั้งใจออกหรือเปล่า
+
+    if (isLoggingOut) {
+      // ถ้า logout จริงๆ ให้ลบ flag ทิ้งแล้วไม่ต้องทำอะไรต่อ
+      localStorage.removeItem("logging_out");
+      return;
+    }
+
+    // 2. ไม่ได้ logout แต่จะเข้านี้ โชว์ Toast เลย
     if (origin === "wishlist") {
       toast.warn("Please login to see your wishlist", {
         toastId: "auth-denied",
@@ -26,13 +33,10 @@ function Login() {
         toastId: "auth-denied",
       });
     } else if (origin === "checkout") {
-      toast.warn("Please login to view your bag", {
-        toastId: "auth-denied",
-      });
+      toast.warn("Please login to view your bag", { toastId: "auth-denied" });
     }
 
-    // ล้าง state ทิ้งเพื่อไม่ให้แจ้งเตือนค้างตอนกด Refresh
-    window.history.replaceState({}, document.title);
+    window.history.replaceState({}, document.title); //ลบป้ายที่แจ้งเตือนมา
   }, [location]);
 
   const { handleSubmit, register, formState } = useForm({
@@ -42,6 +46,7 @@ function Login() {
 
   const { isSubmitting, errors } = formState;
 
+  //เช็คว่ากรอกถูกไหม
   const onInvalid = (errors) => {
     const errorKeys = Object.keys(errors);
     if (errorKeys.length > 0) {
@@ -53,7 +58,7 @@ function Login() {
     try {
       await loginAction(data);
       toast.success("Login Success! ✨");
-      navigate("/", { replace: true });
+      navigate("/", { replace: true }); //ลบประวัติไม่ให้กดปุ่มกลับมาหน้า Login ได้อีก
     } catch (err) {
       const errMsg = err.response?.data?.message || "Something went wrong";
       toast.error(errMsg);

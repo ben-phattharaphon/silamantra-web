@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Navbar from "../components/Navbar";
 import { toast } from "react-toastify";
-import { Link } from "react-router"; // เปลี่ยนจาก 'react-router' เป็น 'react-router-dom' เพื่อความชัวร์
+import { Link } from "react-router";
 
 function MainShop() {
   const [products, setProducts] = useState([]);
@@ -13,8 +13,9 @@ function MainShop() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        setLoading(true);
+        setLoading(true); //บอกให้รู้ว่าไม่ได้ค้าง
         const resp = await axios.get("http://localhost:9001/api/stones");
+        // console.log("ข้อมูลหิน:", resp.data);
         if (resp.data && resp.data.success) {
           setProducts(resp.data.data);
         } else {
@@ -28,14 +29,16 @@ function MainShop() {
       }
     };
     fetchProducts();
-  }, []);
+  }, []); //[] ให้ดึงมาแค่รอบเดียว
 
-  // --- Logic สำหรับการ Filter ข้อมูลตาม Search Term ---
+  // --- filter ข้อมูลตาม Search Term ---
   const filteredProducts = products.filter((item) => {
+    // console.log("item", item);
     const searchLower = searchTerm.toLowerCase();
     return (
       item.stone_name?.toLowerCase().includes(searchLower) ||
       item.description?.toLowerCase().includes(searchLower) ||
+      item.tags?.toLowerCase().includes(searchLower) ||
       item.category?.toLowerCase().includes(searchLower)
     );
   });

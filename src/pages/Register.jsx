@@ -1,6 +1,6 @@
 import React from "react";
 import Navbar from "../components/Navbar";
-import { registerSchema } from "../validation/shema"; // ตรวจสอบตัวสะกดชื่อไฟล์ด้วยนะ
+import { registerSchema } from "../validation/schema";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
@@ -23,16 +23,16 @@ function RegisterForm() {
     },
   });
 
-  const { errors } = formState;
+  const { errors } = formState; //รายงานถ้ากรอกผิด
 
-  // ✅ 1. ฟังก์ชันเมื่อข้อมูลถูกต้อง (ส่งไป Backend)
+  // ข้อมูลถูกต้องส่งไปback
   const onSubmit = async (data) => {
     try {
       const resp = await axios.post(
         "http://localhost:9001/api/auth/register",
         data,
       );
-      toast.success(resp.data.message || "Register Success! 🎉");
+      toast.success(resp.data.message || "Register Success!");
       document.getElementById("register_success_modal").showModal();
     } catch (err) {
       const errMsg = err.response?.data?.message || "Register Failed";
@@ -40,9 +40,9 @@ function RegisterForm() {
     }
   };
 
-  // ✅ 2. ฟังก์ชันเมื่อข้อมูลไม่ครบ (ให้ Toast เด้งเตือนทันที)
+  // ข้อมูลไม่ครบ ให้ Toast เด้งเตือน
   const onInvalid = (errors) => {
-    // ดึง Error ข้อความแรกที่เจอมาโชว์ใน Toast
+    // ดึง Error มาโชว์
     const errorMessages = Object.values(errors);
     if (errorMessages.length > 0) {
       toast.warn(errorMessages[0].message);
@@ -68,7 +68,7 @@ function RegisterForm() {
               Register
             </h2>
 
-            {/* ✅ 3. ใส่ onSubmit และ onInvalid เข้าไปใน handleSubmit */}
+            {/*onSubmit,onInvalid ใน handleSubmit */}
             <form
               onSubmit={handleSubmit(onSubmit, onInvalid)}
               className="space-y-8"
@@ -174,8 +174,8 @@ function RegisterForm() {
           <h3 className="font-bold text-2xl text-[#004d3d] font-serif">
             สำเร็จ! 🎉
           </h3>
-          <p className="py-4 text-[#004d3d] font-serif text-lg">
-            สมัครสมาชิกเรียบร้อยแล้วค่ะ
+          <p className="p-1 text-[#004d3d] font-serif text-lg">
+            สมัครสมาชิกเรียบร้อยแล้วค่ะ เข้าสู่ระบบเพื่อไปหน้าร้านค้า
           </p>
           <div className="modal-action">
             <button

@@ -8,9 +8,9 @@ const useUserStore = create(
       user: null,
       token: "",
       login: async (body) => {
-        const rs = await mainApi.post("/auth/login", body);
+        const rs = await mainApi.post("/auth/login", body); //ส่ง body user ไปที่หลังบ้าน
 
-        // เก็บ Token แยกออกมาเพื่อให้ดึงใช้ได้ง่ายๆ ในหน้าอื่นๆ
+        // เก็บ Token แยกออกมาเพื่อดึงใช้ได้ง่ายๆ
         if (rs.data && rs.data.token) {
           localStorage.setItem("token", rs.data.token);
         }

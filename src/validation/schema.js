@@ -11,6 +11,7 @@ export const registerSchema = z
     confirmPassword: z.string().min(1, "confirm password is required"),
     birth_date: z.string(),
   })
+  //เช็ครหัสซ้ำ
   .refine((data) => data.password === data.confirmPassword, {
     message: "confirmPassword must match password",
     path: ["confirmPassword"],

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom"; // เปลี่ยนเป็น react-router-dom เพื่อความชัวร์
 import { HashLink } from "react-router-hash-link";
-import { useBagStore } from "../stores/useBagStore"; // 1. Import Store มาใช้
+import { useBagStore } from "../stores/userBagStore"; // 1. Import Store มาใช้
 
 function Navbar() {
   // 2. ดึงข้อมูลจาก Store

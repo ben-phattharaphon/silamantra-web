@@ -8,21 +8,21 @@ export const useBagStore = create(
 
       // ฟังก์ชันเพิ่มสินค้า
       addToBag: (product, quantity) => {
-        const { bagItems } = get(); // ตรวจสอบชื่อตัวแปรใน store ของคุณว่า cartItems หรือ bagItems
-        const exist = bagItems.find((item) => item.id === product.id);
+        const { bagItems } = get(); //ดูว่ามีอะไรอยู่ใน bag แล้วบ้าง
+        const exist = bagItems.find((item) => item.id === product.id); //check สินค้าว่ามีอยู่แล้วยัง
 
         if (exist) {
           const newQuantity = exist.quantity + quantity;
 
-          // เงื่อนไข: ถ้าจำนวนใหม่น้อยกว่าหรือเท่ากับ 0 ให้ลบสินค้าชิ้นนั้นออกจากตะกร้าเลย
+          // ถ้าสินค้าน้อยกว่าเท่ากับ 0 ให้ลบสินค้าชิ้นนั้นออกจากตะกร้าเลย
           if (newQuantity <= 0) {
             set({
               bagItems: bagItems.filter((item) => item.id !== product.id),
             });
           } else {
-            // ถ้ามากกว่า 0 ก็อัปเดตจำนวนตามปกติ
+            // ถ้ามากกว่า 0 
             set({
-              bagItems: bagItems.map((item) =>
+              bagItems: bagItems.map((item) => //mapไล่ดูหินทุกก้อน
                 item.id === product.id
                   ? { ...item, quantity: newQuantity }
                   : item,
@@ -30,14 +30,14 @@ export const useBagStore = create(
             });
           }
         } else {
-          // ถ้ายังไม่มีสินค้าในตะกร้าและเป็นการเพิ่ม (quantity > 0)
+          // ถ้าเป็นหินอันใหม่ ไม่เคยเพิ่มมาก่อน
           if (quantity > 0) {
             set({ bagItems: [...bagItems, { ...product, quantity }] });
           }
         }
       },
 
-      // ฟังก์ชันล้างตะกร้า (ใช้ตอนจ่ายเงินเสร็จ)
+      // ล้างตะกร้า 
       clearBag: () => set({ bagItems: [] }),
     }),
     {

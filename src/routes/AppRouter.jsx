@@ -16,6 +16,7 @@ import AdminPayment from "../pages/AdminPayment";
 import Wishlist from "../pages/Wishlist";
 import Payment from "../pages/Payment";
 import AdminDashboard from "../pages/AdminDashboard";
+import OrderHistory from "../pages/OrderHistory";
 
 const guestRouter = createBrowserRouter([
   {
@@ -59,10 +60,9 @@ const userRouter = createBrowserRouter([
       { path: "wishlist", element: <Wishlist /> },
       { path: "profile", element: <Profile /> },
       { path: "checkout", element: <Checkout /> },
-      // { path: "admin/payment", element: <AdminPayment /> },
-
       { path: "payment", element: <Payment /> },
-      { path: "/admin/admindashboard", element: <AdminDashboard /> },
+      { path: "orderhistory", element: <OrderHistory /> },
+      { path: "admin", element: <AdminDashboard /> },
 
       { path: "*", element: <Navigate to="/" /> },
     ],

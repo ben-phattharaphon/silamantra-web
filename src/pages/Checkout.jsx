@@ -1,31 +1,30 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { useBagStore } from "../stores/useBagStore";
+import { useBagStore } from "../stores/userBagStore";
 import { toast } from "react-toastify";
 
 const Checkout = () => {
   const navigate = useNavigate();
-  // 1. ดึงข้อมูลจาก Store (ตรวจสอบชื่อตัวแปรให้ตรงกับ store ของคุณนะครับ)
-  const { bagItems, addToBag, clearBag } = useBagStore();
+  // ดึงข้อมูลจาก Store
+  const { bagItems, addToBag } = useBagStore();
 
-  // 2. คำนวณราคารวม
+  // คำนวณราคารวม
   const totalPrice = bagItems.reduce(
     (acc, item) => acc + Number(item.price) * item.quantity,
     0,
   );
 
-  // 3. ฟังก์ชันสำหรับปุ่มจ่ายเงิน
+  // ปุ่มจ่ายเงิน
   const handleCheckout = () => {
     if (bagItems.length === 0) {
       toast.error("Your bag is empty");
       return;
     }
-    // toast.success("Proceeding to payment..."); // เปิดไว้ถ้าต้องการแจ้งเตือน
+
     navigate("/payment"); // ไปหน้า payment
   };
 
-  // 4. Return UI ออกไปตรงๆ (ไม่ต้องมีฟังก์ชันซ้อนข้างใน)
   return (
     <div className="min-h-screen bg-[#f9f8f3] flex flex-col">
       <Navbar />

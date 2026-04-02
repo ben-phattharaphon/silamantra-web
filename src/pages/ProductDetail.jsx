@@ -3,8 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
 import { toast } from "react-toastify";
-import { useBagStore } from "../stores/useBagStore";
-import { Heart } from "lucide-react"; // อย่าลืม import อันนี้นะครับ
+import { useBagStore } from "../stores/userBagStore";
+import { Heart } from "lucide-react";
 
 const ProductDetail = () => {
   const navigate = useNavigate();
@@ -14,61 +14,92 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
 
+  const token = localStorage.getItem("token");
+
   const addToBag = useBagStore((state) => state.addToBag);
 
   const handleIncrease = () => setQuantity((prev) => prev + 1);
   const handleDecrease = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
 
   const handleAddClick = () => {
+    // console.log("ส่งTokenมาก่อนจย้า", token);
+    if (!token) {
+      toast.warn("กรุณาเข้าสู่ระบบก่อนเลือกสินค้าถุงนะคะ 🔮", {
+        position: "top-center",
+      });
+      return; // หยุดการทำงาน ไม่ให้เพิ่มของลงถุง
+    }
+
     addToBag(stone, quantity);
-    toast.success("เพิ่มลงถุงแล้ว ✨");
+    toast.success(`เพิ่ม ${stone.stone_name} ลงถุง ${quantity} ชิ้นแล้ว ✨`, {
+      position: "top-center",
+      autoClose: 2000,
+    });
   };
 
   const toggleWishlist = async (e) => {
-    if (e) e.preventDefault(); // กันหน้าจอกระตุกหรือ Refresh
+    if (e) e.preventDefault();
 
     try {
-      // 1. ดึง Token ออกมา
       const token = localStorage.getItem("token");
 
       if (!token) {
-        toast.error("กรุณาเข้าสู่ระบบก่อนกดหัวใจนะคะ 💖");
+        toast.warn("กรุณาเข้าสู่ระบบก่อนกดหัวใจนะคะ 🔮", {
+          position: "top-center",
+        });
         return;
       }
 
-      // 2. ตรวจสอบว่ามีข้อมูลสินค้า (stone) หรือไม่
       if (!stone || !stone.id) {
         toast.error("ไม่พบข้อมูลสินค้าชิ้นนี้");
         return;
       }
 
-      // 3. ยิง API ไปที่ Backend
       const response = await axios.post(
         "http://localhost:9001/api/wishlist",
-        { stoneId: stone.id }, // ส่ง id ของหินไป
+        { stoneId: stone.id },
         {
           headers: {
-            Authorization: `Bearer ${token}`, // ส่ง Token ไปยืนยันตัวตน
+            Authorization: `Bearer ${token}`,
           },
         },
       );
 
-      // 4. ถ้า Backend ตอบกลับมาสำเร็จ (เช็กค่า success หรือข้อมูลที่ส่งกลับ)
-      if (response.status === 200 || response.data.success) {
-        setIsFavorite(!isFavorite); // สลับสถานะหัวใจ (ระบายสี/ไม่ระบายสี)
+      // ตรวจสอบความสำเร็จจาก Backend
+      if (
+        response.status === 200 ||
+        response.status === 201 ||
+        response.data.success
+      ) {
+        const nextFavoriteStatus = !isFavorite;
+        setIsFavorite(nextFavoriteStatus);
 
-        if (!isFavorite) {
-          toast.success("เพิ่มลงในรายการที่ชอบแล้ว! ❤️");
+        if (nextFavoriteStatus) {
+          toast.success(`เพิ่ม ${stone.stone_name} ในรายการที่ชอบแล้ว! ❤️`, {
+            position: "top-center",
+            autoClose: 2000,
+          });
         } else {
-          toast.info("นำออกจากรายการที่ชอบแล้ว");
+          toast.info("นำออกจากรายการที่ชอบแล้ว", {
+            position: "top-center",
+            autoClose: 2000,
+          });
         }
       }
     } catch (err) {
       console.error("Wishlist Error:", err);
-      // ถ้า Backend ส่ง Message มา ให้โชว์ตามนั้น
-      const errorMsg =
-        err.response?.data?.message || "เกิดข้อผิดพลาดในการอัปเดต Wishlist";
-      toast.error(errorMsg);
+
+      // ดัก Error 500 (Unique constraint) ที่โชว์ในรูป เพื่อให้ User ไม่ตกใจ
+      if (err.response?.status === 500) {
+        toast.info("หินก้อนนี้อยู่ในรายการที่ชอบของคุณอยู่แล้วค่ะ ✨", {
+          position: "top-center",
+        });
+        setIsFavorite(true); // ปรับให้หัวใจเป็นสีทึบค้างไว้เลย
+      } else {
+        const errorMsg =
+          err.response?.data?.message || "เกิดข้อผิดพลาดในการอัปเดต Wishlist";
+        toast.error(errorMsg);
+      }
     }
   };
 
@@ -78,6 +109,7 @@ const ProductDetail = () => {
         const response = await axios.get(
           `http://localhost:9001/api/stones/${id}`,
         );
+        console.log("ข้อมูลหิน " + id + " คือ:", response.data);
         if (response.data.success) {
           setStone(response.data.data);
         }
@@ -108,7 +140,6 @@ const ProductDetail = () => {
     <div className="min-h-screen bg-white">
       <Navbar />
 
-      {/* Back Button */}
       <div className="max-w-7xl mx-auto px-6 pt-10">
         <button
           onClick={() => navigate("/mainshop")}
@@ -132,6 +163,7 @@ const ProductDetail = () => {
               size={24}
               fill={isFavorite ? "#004d3d" : "none"}
               stroke={isFavorite ? "#004d3d" : "#004d3d"}
+              className="transition-colors duration-300"
             />
           </button>
           <img
@@ -159,7 +191,6 @@ const ProductDetail = () => {
             </p>
           </div>
 
-          {/* Quantity Selector */}
           <div className="flex flex-col gap-4 mt-8">
             <label className="text-[10px] uppercase font-bold tracking-widest text-[#004d3d]">
               Quantity
@@ -191,13 +222,14 @@ const ProductDetail = () => {
                 </p>
               </div>
             </div>
+
             <div className="mt-2 flex items-center gap-2">
               <div
                 className={`w-2 h-2 rounded-full ${stone.stock_quantity > 0 ? "bg-green-500" : "bg-red-500"}`}
               ></div>
               <p className="text-sm font-medium text-gray-500">
                 {stone.stock_quantity > 0
-                  ? `In Stock: ${stone.stock_quantity} items remaining`
+                  ? `In Stock: ${stone.stock_quantity} items`
                   : "Out of Stock"}
               </p>
             </div>
