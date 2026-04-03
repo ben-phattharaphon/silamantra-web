@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import { useBagStore } from "../stores/userBagStore";
 import { Heart } from "lucide-react";
 
-const ProductDetail = () => {
+function ProductDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [stone, setStone] = useState(null);
@@ -37,8 +37,8 @@ const ProductDetail = () => {
     });
   };
 
-  const toggleWishlist = async (e) => {
-    if (e) e.preventDefault();
+  const addWishlist = async (e) => {
+    e.preventDefault();
 
     try {
       const token = localStorage.getItem("token");
@@ -65,7 +65,7 @@ const ProductDetail = () => {
         },
       );
 
-      // ตรวจสอบความสำเร็จจาก Backend
+      // ตรวจสอบที่ Backend
       if (
         response.status === 200 ||
         response.status === 201 ||
@@ -79,17 +79,12 @@ const ProductDetail = () => {
             position: "top-center",
             autoClose: 2000,
           });
-        } else {
-          toast.info("นำออกจากรายการที่ชอบแล้ว", {
-            position: "top-center",
-            autoClose: 2000,
-          });
         }
       }
     } catch (err) {
       console.error("Wishlist Error:", err);
 
-      // ดัก Error 500 (Unique constraint) ที่โชว์ในรูป เพื่อให้ User ไม่ตกใจ
+      // ดัก Error 500
       if (err.response?.status === 500) {
         toast.info("หินก้อนนี้อยู่ในรายการที่ชอบของคุณอยู่แล้วค่ะ ✨", {
           position: "top-center",
@@ -121,7 +116,7 @@ const ProductDetail = () => {
       }
     };
     fetchStoneDetail();
-  }, [id]);
+  }, []);
 
   if (loading)
     return (
@@ -156,7 +151,7 @@ const ProductDetail = () => {
         {/* Left: Image Area + Heart Button */}
         <div className="relative bg-[#f9f8f3] rounded-3xl p-10 flex items-center justify-center lg:sticky lg:top-24">
           <button
-            onClick={toggleWishlist}
+            onClick={addWishlist}
             className="absolute top-6 right-6 z-10 p-3 bg-white rounded-full hover:scale-110 transition-all shadow-md"
           >
             <Heart
@@ -245,6 +240,6 @@ const ProductDetail = () => {
       </div>
     </div>
   );
-};
+}
 
 export default ProductDetail;

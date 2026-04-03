@@ -4,8 +4,9 @@ import Navbar from "../components/Navbar";
 import useUserStore from "../stores/userStore";
 import { useBagStore } from "../stores/userBagStore";
 import { toast } from "react-toastify";
+import axios from "axios";
 
-const Profile = () => {
+function Profile() {
   const navigate = useNavigate();
   const { user, logout } = useUserStore();
   const clearBag = useBagStore((state) => state.clearBag);
@@ -22,20 +23,37 @@ const Profile = () => {
   };
 
   const handleSave = async () => {
+    console.log("formData", formData);
     try {
-      useUserStore.setState({ user: { ...user, ...formData } });
-      setIsEditing(false);
-      toast.success("Profile updated successfully ✨");
+      // ดึง Token
+      const token = localStorage.getItem("token");
+
+      const resp = await axios.patch(
+        "http://localhost:9001/api/auth/me",
+        formData, //
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      if (resp.data.success) {
+        console.log("respkub", resp);
+        useUserStore.setState({ user: resp.data.user });
+
+        setIsEditing(false);
+        toast.success("บันทึกข้อมูลลงฐานข้อมูลเรียบร้อยแล้วค่ะ ✨");
+      }
     } catch (err) {
-      toast.error("Failed to update profile");
+      console.error(err);
+      toast.error("บันทึกลง Database ไม่สำเร็จ");
     }
   };
 
   const handleLogout = () => {
-    // กำลัง Logout นะ
+    //
     localStorage.setItem("logging_out", "true");
 
-    // สั่งล้างข้อมูลและย้ายหน้า
+    //
     logout();
     clearBag();
     toast.info("Logged out successfully", { toastId: "logout-msg" });
@@ -51,7 +69,7 @@ const Profile = () => {
       <div className="max-w-4xl mx-auto px-8 py-16">
         <div className="flex justify-between items-center mb-12">
           <h1 className="text-3xl font-serif text-black uppercase tracking-wider">
-            Hi {isEditing ? formData.name : user.name || user.username}
+            Hi {isEditing ? formData.username : user.name || user.username}
           </h1>
           {!isEditing && (
             <button
@@ -65,12 +83,12 @@ const Profile = () => {
 
         {/* Tab Menu */}
         <div className="flex gap-12 border-b border-gray-200 mb-12 text-[10px] uppercase tracking-[0.2em] font-bold">
-          <button className="pb-4 border-b-2 border-black">
+          <button className="pb-4 link link-hover underline-offset-4 shrink-0 hover cursor- ">
             Account Details
           </button>
           <button
             onClick={() => navigate("/orderHistory")}
-            className="pb-4 text-gray-400"
+            className="pb-4 link link-hover underline-offset-4 shrink-0"
           >
             Order History
           </button>
@@ -105,8 +123,8 @@ const Profile = () => {
             <div className="flex-1 space-y-3">
               {isEditing ? (
                 <input
-                  name="name"
-                  value={formData.name}
+                  name="username"
+                  value={formData.username}
                   onChange={handleInputChange}
                   className="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-black"
                 />
@@ -140,7 +158,7 @@ const Profile = () => {
 
           <hr className="border-gray-100" />
 
-          {/* Birthday & Address (ใส่โค้ดเดิมของคุณต่อได้เลยครับ...) */}
+          {/* Birthday & Address */}
           <div className="flex items-start">
             <label className="w-48 text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold pt-1">
               Address
@@ -182,7 +200,7 @@ const Profile = () => {
             </div>
           ) : (
             <button
-              onClick={handleLogout} // ✅ เรียกฟังก์ชันที่รวม logout + clearBag
+              onClick={handleLogout} //
               className="bg-[#dcdcdc] text-black px-12 py-3 text-[10px] uppercase tracking-[0.3em] font-bold hover:bg-black hover:text-white transition-all duration-300"
             >
               Logout
@@ -192,6 +210,6 @@ const Profile = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Profile;

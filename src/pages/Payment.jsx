@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "axios";
 
-const Payment = () => {
+function Payment() {
   const navigate = useNavigate();
   const { user } = useUserStore();
   const { bagItems, clearBag } = useBagStore();
@@ -204,6 +204,6 @@ const Payment = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Payment;

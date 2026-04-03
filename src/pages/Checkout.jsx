@@ -4,7 +4,7 @@ import Navbar from "../components/Navbar";
 import { useBagStore } from "../stores/userBagStore";
 import { toast } from "react-toastify";
 
-const Checkout = () => {
+function Checkout() {
   const navigate = useNavigate();
   // ดึงข้อมูลจาก Store
   const { bagItems, addToBag } = useBagStore();
@@ -139,6 +139,6 @@ const Checkout = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Checkout;

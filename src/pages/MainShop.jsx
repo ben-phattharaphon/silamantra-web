@@ -9,13 +9,13 @@ function MainShop() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // --- ดึงข้อมูลจาก API ---
+  // API
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        setLoading(true); //บอกให้รู้ว่าไม่ได้ค้าง
+        setLoading(true); //ไม่ได้ค้าง
         const resp = await axios.get("http://localhost:9001/api/stones");
-        // console.log("ข้อมูลหิน:", resp.data);
+        console.log("ข้อมูลหิน:", resp.data);
         if (resp.data && resp.data.success) {
           setProducts(resp.data.data);
         } else {
@@ -29,9 +29,9 @@ function MainShop() {
       }
     };
     fetchProducts();
-  }, []); //[] ให้ดึงมาแค่รอบเดียว
+  }, []); //
 
-  // --- filter ข้อมูลตาม Search Term ---
+  //
   const filteredProducts = products.filter((item) => {
     // console.log("item", item);
     const searchLower = searchTerm.toLowerCase();

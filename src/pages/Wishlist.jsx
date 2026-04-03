@@ -5,15 +5,14 @@ import { toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
 import useUserStore from "../stores/userStore";
 
-const Wishlist = () => {
+function Wishlist() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const navigate = useNavigate(); // ✅ ประกาศใช้คนขับรถ
-  const user = useUserStore((state) => state.user); // ✅ เช็กว่ามี user ไหม (หรือใช้ token ก็ได้)
-
+  const navigate = useNavigate();
+  const user = useUserStore((state) => state.user); //เช็กว่ามี user ไหม
   const fetchWishlist = async () => {
-    // ✅ 1. ดักตั้งแต่เริ่มโหลดหน้า: ถ้าไม่มี User ให้เด้งไป Login ทันที
+    // ถ้าไม่มี User ให้เด้งไป Login ทันที
     if (!user) {
       toast.warn("Please login to see your wishlist");
       navigate("/login");
@@ -55,7 +54,7 @@ const Wishlist = () => {
     } else {
       fetchWishlist();
     }
-  }, [user, navigate]); // ทำงานทุกครั้งที่เข้าหน้า หรือสถานะ user เปลี่ยน
+  }, []);
 
   return (
     <div className="min-h-screen bg-white">
@@ -84,7 +83,7 @@ const Wishlist = () => {
             {items.map((item) => (
               <div key={item.id} className="group relative">
                 <Link to={`/productdetail/${item.stone.id}`}>
-                  <div className="aspect-[3/4] overflow-hidden bg-gray-100 mb-4">
+                  <div className="aspect-3/4 overflow-hidden bg-gray-100 mb-4">
                     <img
                       src={item.stone.image_url}
                       alt={item.stone.stone_name}
@@ -112,6 +111,6 @@ const Wishlist = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Wishlist;

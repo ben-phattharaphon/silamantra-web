@@ -63,7 +63,6 @@ const userRouter = createBrowserRouter([
       { path: "payment", element: <Payment /> },
       { path: "orderhistory", element: <OrderHistory /> },
       { path: "admin", element: <AdminDashboard /> },
-
       { path: "*", element: <Navigate to="/" /> },
     ],
   },

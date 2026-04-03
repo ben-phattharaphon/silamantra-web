@@ -27,6 +27,7 @@ function RegisterForm() {
 
   // ข้อมูลถูกต้องส่งไปback
   const onSubmit = async (data) => {
+    console.log("datakub", data);
     try {
       const resp = await axios.post(
         "http://localhost:9001/api/auth/register",
